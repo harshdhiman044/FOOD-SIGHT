@@ -1,0 +1,87 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-8">Risk Analytics</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Risk Distribution Chart -->
+    <div class="bg-white p-6 rounded-lg shadow glass-panel">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Risk Distribution</h2>
+        <div class="relative h-64 w-full">
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Common Complaints Chart -->
+    <div class="bg-white p-6 rounded-lg shadow glass-panel">
+        <h2 class="text-xl font-semibold mb-4 text-gray-800">Common Food Safety Issues (Reviews)</h2>
+        <div class="relative h-64 w-full">
+            <canvas id="complaintsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Risk Distribution Chart
+        const riskCtx = document.getElementById('riskChart').getContext('2d');
+        new Chart(riskCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    data: {{ risk_distribution|safe }},
+                    backgroundColor: [
+                        '#ef4444', // red-500
+                        '#f97316', // orange-500
+                        '#eab308', // yellow-500
+                        '#22c55e'  // green-500
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Common Complaints Chart
+        const complaintsCtx = document.getElementById('complaintsChart').getContext('2d');
+        new Chart(complaintsCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ common_complaints_labels|safe }},
+                datasets: [{
+                    label: 'Number of Mentions',
+                    data: {{ common_complaints_data|safe }},
+                    backgroundColor: '#10b981', // emerald-500
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

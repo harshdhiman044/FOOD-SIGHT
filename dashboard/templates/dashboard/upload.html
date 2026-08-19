@@ -1,0 +1,124 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Upload Inspection Report | Food-Sight{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+    <div class="mb-6">
+        <a href="{% url 'dashboard_home' %}" class="inline-flex items-center gap-1 text-sm text-emerald-700 hover:text-emerald-900 mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Dashboard
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900">Upload Inspection Report</h1>
+        <p class="text-gray-500 mt-1">Upload a PDF inspection report. Food-Sight will extract text and automatically detect violations.</p>
+    </div>
+
+    <!-- How it works -->
+    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
+        <h3 class="text-sm font-bold text-emerald-900 mb-2">How PDF Analysis Works</h3>
+        <div class="grid grid-cols-5 gap-2 text-center text-xs text-emerald-800">
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 bg-emerald-200 rounded-full flex items-center justify-center text-sm">📄</div>
+                <span>Upload PDF</span>
+            </div>
+            <div class="flex items-center justify-center text-emerald-400 font-bold">→</div>
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 bg-emerald-200 rounded-full flex items-center justify-center text-sm">🔍</div>
+                <span>Extract Text</span>
+            </div>
+            <div class="flex items-center justify-center text-emerald-400 font-bold">→</div>
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-8 h-8 bg-emerald-200 rounded-full flex items-center justify-center text-sm">⚡</div>
+                <span>Detect Violations + Update Score</span>
+            </div>
+        </div>
+        <p class="text-xs text-emerald-600 mt-3">If the PDF has no extractable text, use the <strong>Notes</strong> field to paste key findings manually.</p>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-xl shadow-sm p-6 glass-panel">
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Establishment <span class="text-red-500">*</span></label>
+                {{ form.establishment }}
+                {% if form.establishment.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.establishment.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Inspection Date <span class="text-red-500">*</span></label>
+                    {{ form.date }}
+                    {% if form.date.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Inspector Name <span class="text-red-500">*</span></label>
+                    {{ form.inspector_name }}
+                    {% if form.inspector_name.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.inspector_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">PDF Report <span class="text-gray-400 font-normal">(optional but recommended)</span></label>
+                {{ form.pdf_report }}
+                <p class="text-xs text-gray-400 mt-1">Accepted: PDF files only. Text will be extracted and analyzed automatically.</p>
+                {% if form.pdf_report.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.pdf_report.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Inspector Notes
+                    <span class="text-gray-400 font-normal">(analyzed if no PDF, or to supplement)</span>
+                </label>
+                {{ form.notes }}
+                <p class="text-xs text-gray-400 mt-1">Tip: Include key phrases like "pest activity observed", "expired food found", "temperature violation" for best detection.</p>
+                {% if form.notes.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.notes.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Keyword reference -->
+            <details class="text-xs text-gray-500 bg-gray-50 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer text-gray-600">Detection keyword reference</summary>
+                <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                    <div>
+                        <p class="font-semibold text-red-600 mb-1">Critical</p>
+                        <p>pest, rodent, cockroach, contamination, mold, sewage, food poisoning</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-orange-600 mb-1">Major</p>
+                        <p>expired food, temperature, cold chain, hygiene, handwashing, no permit</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-yellow-600 mb-1">Minor</p>
+                        <p>missing documentation, improper storage, improper labeling, dirty surfaces</p>
+                    </div>
+                </div>
+            </details>
+
+            <div class="pt-2 flex gap-3">
+                <button type="submit"
+                    class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow transition text-sm">
+                    Upload & Analyze Report
+                </button>
+                <a href="{% url 'dashboard_home' %}"
+                   class="px-6 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
