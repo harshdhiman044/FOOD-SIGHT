@@ -32,6 +32,7 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.railway.app',
     'https://*.koyeb.app',
     'https://*.pythonanywhere.com',
+    'https://*.lhr.life',
     'http://localhost:8000',
     'http://127.0.0.1:8000',
 ]
